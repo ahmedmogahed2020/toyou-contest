@@ -98,7 +98,7 @@
       const rows = d.data || [];
       const withFrom = rows.filter((r) => (r.from || {}).id).length;
       checks.push({name: "بيانات صاحب الكومنت (المعرّف)", ok: rows.length ? withFrom === rows.length : null,
-        detail: (rows.length ? `${withFrom} من ${rows.length} في العينة` : "لا توجد كومنتات في العينة") + (rows.length && withFrom !== rows.length ? " — يلزم Page Access Token للصفحة صاحبة المنشور" : "")});
+        detail: (rows.length ? `${withFrom} من ${rows.length} في العينة` : "لا توجد كومنتات في العينة") + (rows.length && withFrom !== rows.length ? " — فيسبوك يُخفي هوية المعلّقين: غالبًا تطبيق Meta في وضع التطوير أو بدون Advanced Access لصلاحية pages_read_user_content" : "")});
       const tagged = rows.filter((r) => (r.message_tags || []).length).length;
       checks.push({name: "بيانات المنشن (message_tags)", ok: rows.length ? tagged > 0 : null, detail: `${tagged} كومنت بها منشن مُعرّف في عينة من ${rows.length}`});
       checks.push({name: "إجمالي الكومنتات حسب فيسبوك", ok: total != null, detail: total != null ? String(total) : "غير متاح"});
