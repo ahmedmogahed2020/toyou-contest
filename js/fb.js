@@ -136,10 +136,23 @@
     if (perms !== null) {
       const granted = new Set(perms.filter((p) => p.status === "granted").map((p) => p.permission));
       const missing = PERMS.filter((p) => !granted.has(p));
-      const pages = await g.userPages();
-      if (!pages.length) throw new GraphError("لا توجد صفحات مرتبطة بهذا الحساب أو صلاحية pages_show_list غير ممنوحة");
-      const chosen = pages.find((p) => p.id === pageId);
-      if (!chosen) throw new GraphError(`الصفحة المحددة (${pageId}) غير موجودة ضمن صفحات الحساب: ` + pages.map((p) => `${p.name} (${p.id})`).join("، "));
+      if (missing.length) throw new GraphError("الرمز ينقصه صلاحيات: " + missing.join("، ") + " — أعد إنشاء الرمز ووافق عليها كلها.");
+      let pages = [];
+      try { pages = await g.userPages(); } catch { pages = []; }
+      let chosen = pages.find((p) => p.id === pageId);
+      if (!chosen) {
+        // Pages reached through a Business portfolio are not always listed in me/accounts:
+        // ask for the page directly (works when the user has a task on it).
+        try {
+          const direct = await g.get(pageId, {fields: "id,name,access_token"});
+          if (direct.access_token) chosen = direct;
+        } catch { /* handled below */ }
+      }
+      if (!chosen) {
+        throw new GraphError(pages.length
+          ? `صفحة ToYou Cosmetics (${pageId}) لم تُمنح لهذا الرمز. الصفحات الممنوحة: ` + pages.map((p) => `${p.name} (${p.id})`).join("، ") + " — أعد إنشاء الرمز واختر الصفحة في خطوة «اختيار الصفحات»."
+          : "فيسبوك لم يمنح هذا الرمز أي صفحة. أعد إنشاء الرمز من Graph API Explorer، وفي نافذة الموافقة اضغط «تعديل الإعدادات» وعلّم على صفحة ToYou Cosmetics.");
+      }
       return {pageToken: chosen.access_token, page: {id: chosen.id, name: chosen.name}, user: me.name, missing};
     }
     const res = {pageToken: token, page: {id: me.id, name: me.name}, user: null, missing: []};
