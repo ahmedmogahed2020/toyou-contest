@@ -1,5 +1,5 @@
 /* Offline cache for the app shell. Facebook API calls are never cached. */
-const CACHE = "toyou-v1";
+const CACHE = "toyou-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "js/engine.js", "js/xlsx.js", "js/report.js", "js/fb.js", "js/app.js",
   "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

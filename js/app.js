@@ -122,6 +122,14 @@
     try { await finishConnect(t); $("#tokenInput").value = ""; } catch (err) { toast(err.arabic ? err.arabic() : err.message, true, 10000); }
     busy(e.target, false);
   };
+  $("#appId").addEventListener("input", () => {
+    const v = $("#appId").value.trim();
+    if (/^EAA/i.test(v) || (v.length > 20 && !/^\d+$/.test(v))) {   // a token pasted in the wrong field
+      $("#tokenInput").value = v; $("#appId").value = "";
+      $("#tokenInput").scrollIntoView({block: "center"});
+      toast("ده رمز وصول وليس App ID: تم نقله لخانة «لصق رمز الوصول»، اضغط «ربط بالرمز»", false, 8000);
+    }
+  });
   $("#btnLogin").onclick = () => {
     const appId = $("#appId").value.trim(); if (!/^\d+$/.test(appId)) return toast("أدخل App ID صحيح", true);
     settings.app_id = appId; LS.set("settings", settings);
